@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>碰碰的樂園</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#d9739a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="碰碰">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background: #fffaf0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #4a3426; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 30px; }
+    h1 { font-size: 1.6rem; color: #c4527a; text-align: center; }
+    p.sub { color: #8a6f5a; margin-bottom: 6px; }
+    img { width: 120px; mix-blend-mode: multiply; margin-bottom: 4px; }
+    #banner { min-height: 1.6rem; font-weight: 800; color: #c4527a; margin-bottom: 8px; text-align: center; }
+    #list { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+    a.br { display: flex; align-items: center; gap: 14px; text-decoration: none; color: #fff; padding: 16px 18px; border-radius: 26px; box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+    .em { font-size: 2.2rem; flex: none; width: 52px; text-align: center; }
+    .tx { flex: 1; font-weight: 800; font-size: 1.15rem; }
+    .tx small { display: block; font-weight: 500; font-size: .82rem; opacity: .95; margin-top: 2px; line-height: 1.4; }
+    .st { font-size: 1.5rem; flex: none; }
+    a.b1 { background: #5b9be0; } a.b5 { background: #3aa6a0; } a.b2 { background: #9b6bd3; } a.b3 { background: #f28c28; } a.b4 { background: #4caf62; }
+    a.soon { background: #cfc4bb; box-shadow: none; }
+    a.shake { animation: shake .4s; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  </style>
+</head>
+<body>
+  <h1>碰碰的樂園</h1>
+  <p class="sub">Pengpeng Land</p>
+  <img src="pengpeng.png" alt="碰碰">
+  <div id="banner">選一個想玩的地方</div>
+  <div id="list"></div>
+  <div id="pa" style="margin-top:22px;font-size:.85rem;color:#b5a89d;text-align:center"><span id="paBtn" style="text-decoration:underline;padding:8px;cursor:pointer">👨‍👩‍👧 家長區</span></div>
+
+  <script>window.PP_BUILD = "web";</script>
+  <script src="gate.js"></script>
+  <script>
+    const BRANCHES = [
+      { c: "b1", em: "🌈", n: "碰碰的英文樂園", d: "心情、顏色、彩虹、動物園、天氣、食物…（會持續新增）", href: "english.html" },
+      { c: "b2", em: "🎧", n: "碰碰打碟系列",   d: "戴耳機打碟、跟著唱、作曲",                         href: "dj-world.html", paid: true },
+      { c: "b3", em: "🎨", n: "碰碰的藝術",     d: "藝術天馬行空、小小花藝師、跟著藝術大師一起玩藝術", soon: true },
+      { c: "b4", em: "🧱", n: "碰碰方塊世界",   d: "兒童方塊積木，蓋出自己的世界",                     soon: true },
+      { c: "b5", em: "🔬", n: "碰碰動腦實驗室", d: "科學、數學、物理、哲學：看得見、拖得動的動腦遊戲", soon: true }
+    ];
+    const list = document.getElementById("list");
+    BRANCHES.forEach(b => {
+      const a = document.createElement("a");
+      a.className = "br " + (b.soon ? "soon" : b.c);
+      a.href = (b.soon || b.paid) ? "#" : b.href;
+      if (b.paid) a.onclick = ev => { ev.preventDefault(); PP.ask(); };
+      a.innerHTML = '<div class="em">' + b.em + '</div><div class="tx">' + b.n + '<small>' + b.d + '</small></div><div class="st">' + (b.soon ? "🚧" : (b.paid && !PP.unlocked()) ? "🔒" : "▶") + '</div>';
+      if (b.soon) a.onclick = ev => { ev.preventDefault(); a.classList.add("shake"); setTimeout(() => a.classList.remove("shake"), 450); document.getElementById("banner").innerText = "這裡還在準備中喔！"; };
+      list.appendChild(a);
+    });
+    document.getElementById("paBtn").onclick = () => PP.parentArea();
+  </script>
+  <script>if ("serviceWorker" in navigator) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });</script>
+</body>
+</html>
